@@ -1,59 +1,48 @@
-from pathlib import Path
+from typing import List
+from fastapi import FastAPI, Depends
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy.orm import Session
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from app.db.database import engine, get_db
+from app.models import producto as models
 
-from app.core.config import settings
-from app.routers import auth, pedidos, productos, usuarios
+# Paso 4 — Crea la tabla productos en PostgreSQL al arrancar
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    description=(
-        "API REST de e-commerce de stickers. "
-        "Cumple con la Ley 24.240, Disposición 954/2025 y Ley 25.326."
-    ),
+    title="API Stickers - Clase 3",
+    description="API de e-commerce conectada a PostgreSQL (Ley 24.240)"
 )
 
-# ---------------------------------------------------------------------------
-# CORS
-# ---------------------------------------------------------------------------
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+class ProductoCreate(BaseModel):
+    nombre: str
+    precio_final: float
+    cuotas_cantidad: int
+    cuotas_valor: float
+    garantia_meses: int
+    stock: int
 
-# ---------------------------------------------------------------------------
-# Routers
-# ---------------------------------------------------------------------------
-app.include_router(productos.router)
-app.include_router(auth.router)
-app.include_router(pedidos.router)
-app.include_router(usuarios.router)
+class ProductoResponse(ProductoCreate):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
 
-# ---------------------------------------------------------------------------
-# Archivos estáticos: imágenes subidas + demo
-# ---------------------------------------------------------------------------
-Path("uploads").mkdir(exist_ok=True)
-app.mount("/static", StaticFiles(directory="uploads"), name="static")
-
-# Imágenes de demo (sí se suben al repo)
-Path("app/static/demo").mkdir(parents=True, exist_ok=True)
-app.mount("/demo", StaticFiles(directory="app/static/demo"), name="demo")
-
-
-# ---------------------------------------------------------------------------
-# Raíz
-# ---------------------------------------------------------------------------
-@app.get("/", tags=["Raíz"])
+@app.get("/")
 def raiz():
     return {
-        "mensaje": "Bienvenido a la API de Stickers",
-        "tipo": "API de e-commerce sujeta a la Ley 24.240 de Defensa del Consumidor",
-        "docs": "/docs",
-        "redoc": "/redoc",
+        "mensaje": "API de Stickers conectada a PostgreSQL",
+        "docs": "/docs"
     }
+
+# Paso 5 — Endpoint GET leyendo de PostgreSQL
+@app.get("/productos", response_model=List[ProductoResponse])
+def listar_productos(db: Session = Depends(get_db)):
+    return db.query(models.Producto).all()
+
+# Paso 5 — Endpoint POST guardando en PostgreSQL
+@app.post("/productos", response_model=ProductoResponse, status_code=201)
+def crear_producto(producto: ProductoCreate, db: Session = Depends(get_db)):
+    nuevo_producto = models.Producto(**producto.model_dump())
+    db.add(nuevo_producto)
+    db.commit()
+    db.refresh(nuevo_producto)
+    return nuevo_producto

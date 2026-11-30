@@ -9,3 +9,4 @@ __pycache__/
 
 # Imágenes que suben los usuarios
 uploads/
+*.db

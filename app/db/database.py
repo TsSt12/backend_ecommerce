@@ -1,12 +1,18 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-from app.core.config import settings
+# Cambiá TU_CONTRASEÑA por tu clave real de PostgreSQL (puerto 5433)
+DATABASE_URL = "postgresql+psycopg://postgres:1234@localhost:5433/ecommerce_db"
 
-# SQLite necesita check_same_thread=False para funcionar con FastAPI
-# Para PostgreSQL estos connect_args se ignoran automáticamente
-_connect_args = {"check_same_thread": False} if settings.DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL)
 
-engine = create_engine(settings.DATABASE_URL, connect_args=_connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 Base = declarative_base()
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.db.database import engine, get_db
-from app.models import producto as models
+from app import models
 
 # Paso 4 — Crea la tabla productos en PostgreSQL al arrancar
 models.Base.metadata.create_all(bind=engine)

@@ -3,9 +3,7 @@ from decimal import Decimal
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.pedido import ItemPedido, Pedido
-from app.models.producto import Producto
-from app.models.usuario import Usuario
+from app.models import ItemPedido, Pedido, Producto, Usuario
 from app.schemas.pedido import PedidoCreate
 
 

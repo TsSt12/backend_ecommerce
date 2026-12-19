@@ -29,7 +29,7 @@ def get_current_user(
     db: Session = Depends(get_db),
 ):
     """Valida el JWT y devuelve el usuario activo."""
-    from app.models.usuario import Usuario  # import local para evitar circulares
+    from app.models import Usuario  # import local para evitar circulares
 
     credenciales_exc = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

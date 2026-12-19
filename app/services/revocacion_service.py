@@ -4,10 +4,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.pedido import Pedido
-from app.models.producto import Producto
-from app.models.revocacion import SolicitudRevocacion
-from app.models.usuario import Usuario
+from app.models import Pedido, Producto, SolicitudRevocacion, Usuario
 
 PLAZO_DIAS = 10   # art. 34 Ley 24.240
 

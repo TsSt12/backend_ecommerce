@@ -2,7 +2,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-from app.models.producto import Producto
+from app.models import Producto
 from app.schemas.producto import ProductoCreate
 
 

@@ -4,8 +4,7 @@ Uso: python app/seed.py
 Requiere que las tablas ya existan (alembic upgrade head).
 """
 from app.db.database import SessionLocal
-from app.models.producto import Producto
-from app.models.usuario import Usuario
+from app.models import Producto, Usuario
 from app.core.security import hash_password
 from datetime import datetime, timezone
 

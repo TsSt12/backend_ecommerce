@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verificar_password, crear_token, decodificar_token
-from app.models.usuario import Usuario
+from app.models import Usuario
 from app.schemas.usuario import UsuarioCreate
 from jose import JWTError
 
